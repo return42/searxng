@@ -936,6 +936,10 @@ engines:
     # contact_email: "foo@example.com"
     inactive: true
 
+  - name: etools
+    engine: etools
+    shortcut: etch
+
   - name: 1x
     engine: www1x
     shortcut: 1x
