@@ -47,6 +47,7 @@ from flask_babel import (
 )
 
 import searx
+from searx import goto
 from searx.extended_types import sxng_request
 from searx import (
     logger,
@@ -366,25 +367,28 @@ def get_enabled_categories(category_names: typing.Iterable[str]):
     return [x for x in category_names if x in enabled_categories]
 
 
-def get_pretty_url(parsed_url: urllib.parse.ParseResult):
-    url_formatting_pref = sxng_request.preferences.get_value('url_formatting')
+def get_pretty_url(url: urllib.parse.ParseResult | goto.GotoURL) -> list[str]:
+    if isinstance(url, goto.GotoURL):
+        if url.link:
+            return [url.link]
+        url = urllib.parse.urlparse(url.url)
 
-    if url_formatting_pref == 'full':
-        return [parsed_url.geturl()]
+    format = sxng_request.preferences.get_value("url_formatting") or ""
+    if format == "full":
+        return [url.geturl()]
+    if format == "host":
+        return [url.netloc]
 
-    if url_formatting_pref == 'host':
-        return [parsed_url.netloc]
-
-    path = parsed_url.path
+    path = url.path
     path = path[:-1] if len(path) > 0 and path[-1] == '/' else path
     path = unquote(path.replace("/", " › "))
 
     # Keep the query argument for URLs like:
-    # - 'http://example.org?/foo/bar' --> parsed_url.query is 'foo/bar'
-    query_args: list[tuple[str, str]] = list(urllib.parse.parse_qsl(parsed_url.query))
-    if not query_args and parsed_url.query:
-        path += (" › .." if len(parsed_url.query) > 24 else " › ") + parsed_url.query[-24:]
-    return [parsed_url.scheme + "://" + parsed_url.netloc, path]
+    # - 'http://example.org?/foo/bar' --> url.query is 'foo/bar'
+    query_args: list[tuple[str, str]] = list(urllib.parse.parse_qsl(url.query))
+    if not query_args and url.query:
+        path += (" › .." if len(url.query) > 24 else " › ") + url.query[-24:]
+    return [url.scheme + "://" + url.netloc, path]
 
 
 def get_client_settings():
@@ -1010,6 +1014,9 @@ def preferences():
 
 
 app.add_url_rule('/favicon_proxy', methods=['GET'], endpoint="favicon_proxy", view_func=favicons.favicon_proxy)
+
+# register a redirect proxy for GOTO links
+app.register_blueprint(goto.app)
 
 
 @app.route('/image', methods=['GET'])

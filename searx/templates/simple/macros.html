@@ -6,7 +6,11 @@
 {%- endmacro %}
 
 {% macro result_open_link(url, classes='') -%}
-    <a href="{{ url }}" {% if classes %}class="{{ classes }}" {% endif %}{% if results_on_new_tab %}target="_blank" rel="noopener noreferrer"{% else %}rel="noreferrer"{% endif %}>
+  <a href="{{ url.proxy_url() if url.proxy_url is defined else url }}"
+    {%- if classes %} class="{{ classes }}" {% endif -%}
+    {%- if results_on_new_tab %} target="_blank" rel="noopener noreferrer"
+    {%- else %} rel="noreferrer" {% endif -%}
+  >
 {%- endmacro %}
 
 {%- macro result_close_link() -%}
@@ -32,12 +36,12 @@
 <article class="result {% if result['template'] %}result-{{ result.template|replace('.html', '') }}{% else %}result-default{% endif %} {% if result['category'] %}category-{{ result['category'] }}{% endif %}">
   {%- if thumbnail %}{{ result_thumbnail(result, image_proxify) }}{% endif -%}
   <div class="result_inner">
-  {{- result_open_link(result.url, "url_header") -}}
+  {{- result_open_link(result.goto_url or result.url, "url_header") -}}
   {%- if favicon_resolver != "" %}
   <div class="favicon"><img loading="lazy" src="{{ favicon_url(result.parsed_url.netloc) }}"></div>
   {%- endif -%}
   <div class="url_wrapper">
-    {%- for part in get_pretty_url(result.parsed_url) -%}
+    {%- for part in get_pretty_url(result.goto_url or result.parsed_url) -%}
     <span class="url_o{{loop.index}}"><span class="url_i{{loop.index}}">{{- part -}}</span></span>
     {%- endfor %}
   </div>

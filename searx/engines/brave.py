@@ -125,6 +125,7 @@ from urllib.parse import urlencode
 
 from dateutil import parser
 
+from searx import goto
 from searx import locales, logger
 from searx.enginelib.traits import EngineTraits
 from searx.exceptions import SearxEngineResponseException
@@ -151,7 +152,7 @@ about = {
     "results": "HTML",
 }
 
-base_url = "https://search.brave.com/"
+base_url = "https://search.brave.com"
 categories = []
 enable_http3 = True
 brave_category: t.Literal["search", "videos", "images", "news", "goggles"] = "search"
@@ -225,7 +226,7 @@ def request(query: str, params: dict[str, t.Any]) -> None:
     if brave_category == "goggles":
         args["goggles_id"] = Goggles
 
-    params["url"] = f"{base_url}{brave_category}?{urlencode(args)}"
+    params["url"] = f"{base_url}/{brave_category}?{urlencode(args)}"
     logger.debug("url %s", params["url"])
 
     # set properties in the cookies
@@ -354,14 +355,22 @@ def response(resp: "SXNG_Response") -> EngineResults:
 
 
 def parse_search_result(result: dict[str, t.Any]) -> MainResult:
-    thumbnail: dict[str, t.Any] = result.get("thumbnail", {})
+    thumbnail: dict[str, t.Any] = result.get("thumbnail") or {}
+    url = f"{base_url}{result.get('url', '')}"
+    meta_url = result["meta_url"]
+
     return MainResult(
-        template="default.html",
-        title=result.get("title", ""),
-        content=html_to_text(result.get("description", "")),
-        url=result.get("url", ""),
+        title=result.get("title") or "",
+        content=html_to_text(result.get("description") or ""),
+        url=url,
+        goto_url=goto.GotoURL(
+            # url="https://httpbingo.org/redirect-to?url=https://example.com",
+            url=url,
+            link=f"{meta_url['scheme']}//{meta_url['hostname']}{meta_url['path']}",
+            method="proxy_get",
+        ),
         publishedDate=_extract_published_date(result.get("page_age")),
-        pubdate=result.get("age", ""),
+        pubdate=result.get("age") or "",
         thumbnail=thumbnail.get("src", "") if thumbnail and not thumbnail.get("logo") else "",
     )
 

@@ -30,7 +30,7 @@ from collections.abc import Callable
 
 import msgspec
 
-from searx import logger
+from searx import logger, goto
 
 log = logger.getChild("result_types")
 
@@ -263,6 +263,9 @@ class Result(msgspec.Struct, kw_only=True):
     url: str | None = None
     """A link related to this *result*"""
 
+    goto_url: goto.GotoURL | None = None
+    """URL that must be handled by a redirect proxy (EP: ``/goto``)"""
+
     engine: str | None = ""
     """Name of the engine *this* result comes from.  In case of *plugins* a
     prefix ``plugin:`` is set, in case of *answerer* prefix ``answerer:`` is
@@ -482,6 +485,7 @@ class LegacyResult(dict[str, t.Any]):
     template: str
     engine: str
     parsed_url: urllib.parse.ParseResult | None
+    goto_url: goto.GotoURL | None
 
     # emulate field types from type class MainResult
     title: str
