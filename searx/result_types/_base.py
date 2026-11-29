@@ -30,7 +30,8 @@ from collections.abc import Callable
 
 import msgspec
 
-from searx import logger, goto
+from searx import logger
+from searx.urltype import URLType
 
 log = logger.getChild("result_types")
 
@@ -260,11 +261,8 @@ def _normalize_date_fields(result: "MainResult | LegacyResult"):
 class Result(msgspec.Struct, kw_only=True):
     """Base class of all result types :ref:`result types`."""
 
-    url: str | None = None
+    url: URLType | str | None = None
     """A link related to this *result*"""
-
-    goto_url: goto.GotoURL | None = None
-    """URL that must be handled by a redirect proxy (EP: ``/goto``)"""
 
     engine: str | None = ""
     """Name of the engine *this* result comes from.  In case of *plugins* a
@@ -485,7 +483,6 @@ class LegacyResult(dict[str, t.Any]):
     template: str
     engine: str
     parsed_url: urllib.parse.ParseResult | None
-    goto_url: goto.GotoURL | None
 
     # emulate field types from type class MainResult
     title: str

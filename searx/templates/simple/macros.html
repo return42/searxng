@@ -14,20 +14,24 @@
 {%- endmacro %}
 
 {%- macro result_close_link() -%}
-    </a>
+  </a>
 {%- endmacro %}
 
 {%- macro result_link(url, title, classes='') -%}
-    {{ result_open_link(url, classes) }}{{ title }}{{ result_close_link() }}
+  {{ result_open_link(url, classes) }}{{ title }}{{ result_close_link() }}
 {%- endmacro -%}
 
 <!-- Draw result thumbnail -->
 {% macro result_thumbnail(result, image_proxify) -%}
   {%- if result.thumbnail -%}
-  {%- set thumb_src = image_proxify(result.thumbnail) -%}
-  {{ result_open_link(result.url, classes='thumbnail_link') -}}
-  <img class="thumbnail_bg" src="{{ thumb_src }}" alt="" aria-hidden="true"><img class="thumbnail" src="{{ thumb_src }}" alt="" loading="lazy">{%- if result.length -%}<span class="thumbnail_length">{{ result.length }}</span>{%- endif -%}
-  {{- result_close_link() -}}
+    {%- set thumb_src = image_proxify(result.thumbnail) -%}
+    {{- result_open_link(result.goto_url or result.url, classes="thumbnail_link") -}}
+    <img class="thumbnail_bg" src="{{ thumb_src }}" alt="" aria-hidden="true">
+    <img class="thumbnail" src="{{ thumb_src }}" alt="" loading="lazy">
+    {%- if result.length -%}
+      <span class="thumbnail_length">{{ result.length }}</span>
+    {%- endif -%}
+    {{- result_close_link() -}}
   {%- endif -%}
 {%- endmacro -%}
 
@@ -46,7 +50,7 @@
     {%- endfor %}
   </div>
   {{- result_close_link() -}}
-  <h3>{{ result_link(result.url, result.title|safe) }}</h3>
+  <h3>{{ result_link(result.goto_url or result.url, result.title|safe) }}</h3>
 {%- endmacro -%}
 
 <!-- Draw result sub header -->

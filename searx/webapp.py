@@ -16,8 +16,7 @@ import typing
 
 import urllib
 import urllib.parse
-from urllib.parse import urlencode, urlparse, unquote
-
+from urllib.parse import urlencode, urlparse
 import warnings
 from curl_cffi.requests.exceptions import RequestException
 
@@ -367,30 +366,6 @@ def get_enabled_categories(category_names: typing.Iterable[str]):
     return [x for x in category_names if x in enabled_categories]
 
 
-def get_pretty_url(url: urllib.parse.ParseResult | goto.GotoURL) -> list[str]:
-    if isinstance(url, goto.GotoURL):
-        if url.link:
-            return [url.link]
-        url = urllib.parse.urlparse(url.url)
-
-    format = sxng_request.preferences.get_value("url_formatting") or ""
-    if format == "full":
-        return [url.geturl()]
-    if format == "host":
-        return [url.netloc]
-
-    path = url.path
-    path = path[:-1] if len(path) > 0 and path[-1] == '/' else path
-    path = unquote(path.replace("/", " › "))
-
-    # Keep the query argument for URLs like:
-    # - 'http://example.org?/foo/bar' --> url.query is 'foo/bar'
-    query_args: list[tuple[str, str]] = list(urllib.parse.parse_qsl(url.query))
-    if not query_args and url.query:
-        path += (" › .." if len(url.query) > 24 else " › ") + url.query[-24:]
-    return [url.scheme + "://" + url.netloc, path]
-
-
 def get_client_settings():
     req_pref = sxng_request.preferences
     return {
@@ -449,7 +424,6 @@ def render(template_name: str, **kwargs):
     kwargs['searxng_git_url'] = GIT_URL
     kwargs['enable_metrics'] = get_setting('general.enable_metrics')
     kwargs['get_setting'] = get_setting
-    kwargs['get_pretty_url'] = get_pretty_url
 
     # values from settings: donation_url
     donation_url = get_setting('general.donation_url')
