@@ -6,7 +6,7 @@
 {%- endmacro %}
 
 {% macro result_open_link(url, classes='') -%}
-  <a href="{{ url.proxy_url() if url.proxy_url is defined else url }}"
+  <a href="{{ url | string }}"
     {%- if classes %} class="{{ classes }}" {% endif -%}
     {%- if results_on_new_tab %} target="_blank" rel="noopener noreferrer"
     {%- else %} rel="noreferrer" {% endif -%}
@@ -25,7 +25,7 @@
 {% macro result_thumbnail(result, image_proxify) -%}
   {%- if result.thumbnail -%}
     {%- set thumb_src = image_proxify(result.thumbnail) -%}
-    {{- result_open_link(result.goto_url or result.url, classes="thumbnail_link") -}}
+    {{- result_open_link(result.url, classes="thumbnail_link") -}}
     <img class="thumbnail_bg" src="{{ thumb_src }}" alt="" aria-hidden="true">
     <img class="thumbnail" src="{{ thumb_src }}" alt="" loading="lazy">
     {%- if result.length -%}
@@ -40,12 +40,12 @@
 <article class="result {% if result['template'] %}result-{{ result.template|replace('.html', '') }}{% else %}result-default{% endif %} {% if result['category'] %}category-{{ result['category'] }}{% endif %}">
   {%- if thumbnail %}{{ result_thumbnail(result, image_proxify) }}{% endif -%}
   <div class="result_inner">
-  {{- result_open_link(result.goto_url or result.url, "url_header") -}}
+  {{- result_open_link(result.url, "url_header") -}}
   {%- if favicon_resolver != "" %}
   <div class="favicon"><img loading="lazy" src="{{ favicon_url(result.parsed_url.netloc) }}"></div>
   {%- endif -%}
   <div class="url_wrapper">
-    {%- for part in get_pretty_url(result.goto_url or result.parsed_url) -%}
+    {%- for part in result.url.pretty_url() -%}
     <span class="url_o{{loop.index}}"><span class="url_i{{loop.index}}">{{- part -}}</span></span>
     {%- endfor %}
   </div>
@@ -55,7 +55,7 @@
 
 <!-- Draw result sub header -->
 {%- macro result_sub_header(result) -%}
-  {%- if result.publishedDate %}<time class="published_date" datetime="{{ result.pubdate }}" >{{ result.publishedDate }}</time>{% endif -%}
+  {%- if result.publishedDate %}<time class="published_date" datetime="{{ publishedDate.strftime('%Y-%m-%d %H:%M:%S%z') }}" >{{ result.publishedDate }}</time>{% endif -%}
   <!-- Length is displayed inside the thumbnail if there's any, so don't display it here a second time -->
   {%- if result.length and not result.thumbnail %}<div class="result_length">{{ _('Length') }}: {{ result.length }}</div>{% endif -%}
   {%- if result.views %}<div class="result_views">{{ _('Views') }}: {{ result.views }}</div>{% endif -%}

@@ -22,6 +22,7 @@ from collections.abc import Callable
 
 import msgspec
 
+from searx.urltype import URLType
 from ._base import MainResult, Result, log, LegacyResult
 
 MimeSubType = t.Literal["png", "svg+xml", "jpeg", "bmp", "x-icon", "tiff"]
@@ -39,7 +40,7 @@ MIMESUB: dict[MimeSubType, str] = {
 class ImageRef(msgspec.Struct, kw_only=True):
     """Reference to an (alternative) image format"""
 
-    url: str
+    url: str | URLType
     """URL of the image reference."""
 
     subtype: MimeSubType
@@ -54,6 +55,8 @@ class ImageRef(msgspec.Struct, kw_only=True):
     def __post_init__(self):
         if not self.label:
             self.label = MIMESUB.get(self.subtype, self.subtype.upper())
+        if self.url and not isinstance(self.url, URLType):
+            self.url = URLType(url=self.url)
 
 
 @t.final
@@ -66,7 +69,7 @@ class Image(MainResult, kw_only=True):
 
     template: str = "images.html"
 
-    thumbnail_src: str = ""
+    thumbnail_src: str | URLType = ""
     """URL of a preview of the image."""
 
     resolution: str = ""
@@ -88,9 +91,12 @@ class Image(MainResult, kw_only=True):
     def __post_init__(self):
         super().__post_init__()
 
+        if self.thumbnail_src and not isinstance(self.thumbnail_src, URLType):
+            self.thumbnail_src = URLType(url=self.thumbnail_src)
+
         if not self.img_format:
             # automatically guess the image format based on the path of the image
-            mimetype = mimetypes.guess_type(self.img_src)[0]
+            mimetype = mimetypes.guess_type(str(self.img_src))[0]
             if mimetype:
                 subtype = mimetype.split("/")[-1]
                 if subtype in MIMESUB:
@@ -103,7 +109,7 @@ class Image(MainResult, kw_only=True):
         for _ref in self.formats[:]:
             _name = f"Image.formats:{_ref.label}"
             try:
-                _url = filter_func(self, _name, _ref.url)
+                _url = filter_func(self, _name, str(_ref.url))
             except Exception as exc:  # pylint: disable=broad-exception-caught
                 # pylint: disable=no-member
                 _tb: types.TracebackType = exc.__traceback__.tb_next.tb_next  # type: ignore

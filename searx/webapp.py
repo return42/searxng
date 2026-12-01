@@ -118,6 +118,7 @@ from searx.valkeydb import initialize as valkey_initialize
 from searx.sxng_locales import sxng_locales
 import searx.search
 from searx.network import stream as http_stream
+from searx.urltype import URLType
 
 logger = logger.getChild('webapp')
 
@@ -294,9 +295,11 @@ def custom_url_for(endpoint: str, **values):
     return url_for(endpoint, **values)
 
 
-def image_proxify(url: str):
+def image_proxify(url: str | URLType):
     if not url:
         return url
+    if isinstance(url, URLType):
+        url = url.url
 
     if url.startswith('//'):
         url = 'https:' + url

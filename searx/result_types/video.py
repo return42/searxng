@@ -27,4 +27,4 @@ class Video(MainResult, kw_only=True):
         super().__post_init__()
 
         if self.url and not self.iframe_src:
-            self.iframe_src = get_embedded_stream_url(self.url)
+            self.iframe_src = get_embedded_stream_url(str(self.url))
