@@ -30,7 +30,7 @@
       <span class="image_resolution">{{ result.resolution }}</span>
     {%- endif -%}
     <span class="title">{{ result.title | striptags }}</span>
-    <span class="source">{{- result.parsed_url.netloc -}}</span>
+    <span class="source">{{- result.url.parse_url().netloc -}}</span>
   </a>
   <div class="detail swipe-horizontal">
     <a class="result-detail-close" href="#">{{ icon("close") }}</a>

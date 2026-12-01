@@ -63,7 +63,7 @@ class SXNGPlugin(Plugin):
         search: "SearchWithPlugins",
         result: "Result",
     ) -> bool:  # pylint: disable=unused-argument
-        if result.parsed_url:
+        if result.url:
             result.filter_urls(filter_url_field)
         return True
 

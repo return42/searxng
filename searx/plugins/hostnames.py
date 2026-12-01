@@ -100,7 +100,7 @@ from searx import settings
 from searx.result_types._base import MainResult, LegacyResult
 from searx.settings_loader import get_yaml_cfg
 from searx.plugins import Plugin, PluginInfo
-
+from searx.urltype import URLType
 from ._core import log
 
 if t.TYPE_CHECKING:
@@ -110,10 +110,10 @@ if t.TYPE_CHECKING:
     from searx.result_types import Result
     from searx.plugins import PluginCfg
 
-REPLACE: dict[re.Pattern, str] = {}
-REMOVE: set = set()
-HIGH: set = set()
-LOW: set = set()
+REPLACE: dict[re.Pattern[str], str] = {}
+REMOVE: set[re.Pattern[str]] = set()
+HIGH: set[re.Pattern[str]] = set()
+LOW: set[re.Pattern[str]] = set()
 
 
 class SXNGPlugin(Plugin):
@@ -132,25 +132,22 @@ class SXNGPlugin(Plugin):
 
     def on_result(self, request: "SXNG_Request", search: "SearchWithPlugins", result: "Result") -> bool:
 
-        for pattern in REMOVE:
-            if result.parsed_url and pattern.search(result.parsed_url.netloc):
-                # if the link (parsed_url) of the result match, then remove the
-                # result from the result list, in any other case, the result
-                # remains in the list / see final "return True" below.
-                # log.debug("FIXME: remove [url/parsed_url] %s %s", pattern.pattern, result.url)
-                return False
+        if result.url:
+            url = t.cast(URLType, result.url).parse_url()
+            for pattern in REMOVE:
+                if pattern.search(url.netloc):
+                    return False
+
+            if isinstance(result, (MainResult, LegacyResult)):
+                for pattern in LOW:
+                    if pattern.search(url.netloc):
+                        result.priority = "low"
+
+                for pattern in HIGH:
+                    if pattern.search(url.netloc):
+                        result.priority = "high"
 
         result.filter_urls(filter_url_field)
-
-        if isinstance(result, (MainResult, LegacyResult)):
-            for pattern in LOW:
-                if result.parsed_url and pattern.search(result.parsed_url.netloc):
-                    result.priority = "low"
-
-            for pattern in HIGH:
-                if result.parsed_url and pattern.search(result.parsed_url.netloc):
-                    result.priority = "high"
-
         return True
 
     def init(self, app: "flask.Flask") -> bool:  # pylint: disable=unused-argument

@@ -68,7 +68,7 @@
 </div>
 <div class="engines">
   {% for engine in result.engines %}<span>{{ engine }}</span>{% endfor %}
-  {{ icon_small('ellipsis-vertical') + result_link(cache_url + result.url, _('cached'), "cache_link") }}
+  {{ icon_small('ellipsis-vertical') + result_link(cache_url + result.url.__str__(), _('cached'), "cache_link") }}
 </div>{{- '' -}}
 <div class="break"></div>{{- '' -}}
 {%- endmacro -%}
@@ -91,7 +91,7 @@
 <!-- iframe that additionally sets some extra feature attrs for videos -->
 {%- macro iframe(iframe_src) -%}
   <iframe data-src="{{iframe_src}}" frameborder="0" allowfullscreen
-    {% if result.parsed_url.hostname in ("www.youtube.com", ) -%}
+    {% if result.parse_url().hostname in ("www.youtube.com", ) -%}
     allow="picture-in-picture" referrerpolicy="origin"
     {%- endif -%}
     >

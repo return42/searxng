@@ -12,7 +12,7 @@ import searx.engines
 from searx.metrics import histogram_observe, counter_add
 from searx.result_types import Result, LegacyResult, MainResult
 from searx.result_types.answer import AnswerSet, BaseAnswer
-
+from searx.urltype import URLType
 
 def calculate_score(
     result: MainResult | LegacyResult,
@@ -355,4 +355,4 @@ def merge_two_main_results(origin: MainResult | LegacyResult, other: MainResult 
     if origin.parsed_url and not origin.parsed_url.scheme.endswith("s"):
         if other.parsed_url and other.parsed_url.scheme.endswith("s"):
             origin.parsed_url = origin.parsed_url._replace(scheme=other.parsed_url.scheme)
-            origin.url = origin.parsed_url.geturl()
+            origin.url = URLType(url=origin.parsed_url.geturl())

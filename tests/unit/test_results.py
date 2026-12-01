@@ -46,13 +46,9 @@ class ResultContainerTestCase(SearxTestCase):
             url="https://example.org", title="very long title, lorem ipsum", content="Lorem ipsum dolor sit amet .."
         )
         result.normalize_result_fields()
-        eng1 = LegacyResult(
-            url=result.url, title="short title", content=result.content, engine="google"
-        )
+        eng1 = LegacyResult(url=result.url, title="short title", content=result.content, engine="google")
         eng1.normalize_result_fields()
-        eng2 = LegacyResult(
-            url="http://example.org", title=result.title, content="lorem ipsum", engine="duckduckgo"
-        )
+        eng2 = LegacyResult(url="http://example.org", title=result.title, content="lorem ipsum", engine="duckduckgo")
         eng2.normalize_result_fields()
 
         container = ResultContainer()

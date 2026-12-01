@@ -89,15 +89,27 @@ class URLType(msgspec.Struct, metaclass=URLMetaCls):
                 _union |= _type
         return msgspec.json.decode(payload, type=_union)  # pyright: ignore[reportAny]
 
-    def pretty_url(self) -> list[str]:
+    def parse_url(self, url: str | t.Self = "") -> urllib.parse.ParseResult:
+        url = url or self.url
+        if isinstance(url, URLType):
+            url = url.url
+        return urllib.parse.urlparse(url)
+
+    def pretty_url(self, url: str | urllib.parse.ParseResult | t.Self = "") -> list[str]:
 
         # pylint: disable=import-outside-toplevel
         from searx import get_setting
         from searx.extended_types import sxng_request
 
-        if self.link:
-            return [self.link]
-        url = urllib.parse.urlparse(self.url)
+        if not url:
+            if self.link:
+                return [self.link]
+            url = self.url
+
+        if isinstance(url, URLType):
+            url = url.parse_url()
+        elif not isinstance(url, urllib.parse.ParseResult):
+            url = self.parse_url(url)
 
         # url_format: t.Literal["pretty", "full", "host"]
         url_format: str = get_setting("ui.url_formatting")  # pyright: ignore[reportAny]
