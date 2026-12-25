@@ -72,7 +72,7 @@ def request(query: str, params: "OnlineParams"):
         params["data"] = {
             "query": query,
             "country": "web",
-            "language": "all",
+            "language": "de",
             # safesearch doesn't seem to work
             "safeSearch": params["safesearch"] != 0,
             "token": token,

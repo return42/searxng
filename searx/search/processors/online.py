@@ -153,7 +153,7 @@ class OnlineProcessor(EngineProcessor):
         # add Accept-Language header
         # https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
         if self.engine.send_accept_language_header:
-            accept_lang = "en-US,en;q=0.9"
+            accept_lang = "de-DE,de;q=0.9"
             if search_query.locale:
                 _l = search_query.locale.language
                 _t = search_query.locale.territory or _l.upper()

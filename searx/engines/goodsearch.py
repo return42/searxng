@@ -33,7 +33,7 @@ base_url = "https://good-search.org"
 GoodsearchCategs = t.Literal["web", "images", "news", "videos"]
 goodsearch_categ: GoodsearchCategs = "web"
 
-language = "en"
+language = "de"
 """Supported: en, de, es, fr, it, nl"""
 
 # optional, otherwise IP gets rate-limited after ~5 requests per day
