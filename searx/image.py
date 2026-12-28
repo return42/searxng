@@ -52,12 +52,15 @@ class ImageURL(URLType):
         """Renew :py:obj:`ImageURL.expire`, encode self object and return
         the generated URL for the image proxy endpoint (or ``None``).
         """
-        if self.parse_url().scheme not in ("http", "https"):
+        if not get_setting("server.image_proxy"):
+            # image-proxy endpoint (API) is not active
             return None
-        if not get_setting("server.image_proxy") or self.url.startswith("data:image/"):
+        if self.url.startswith("data:image/") or self.parse_url().scheme not in ("http", "https"):
+            # can't be handled by the image-proxy endpoint
             return None
         if flask.has_request_context():
             if not sxng_request.preferences.get_value("image_proxy"):
+                # user disabled the image-proxy
                 return None
         data = self.encode(lifetime=IMAGE_PROXY_LIFETIME).decode("utf-8")
         return flask.url_for("image.image", data=data, _external=True)

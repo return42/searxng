@@ -957,8 +957,9 @@ def preferences():
 
 app.add_url_rule('/favicon_proxy', methods=['GET'], endpoint="favicon_proxy", view_func=favicons.favicon_proxy)
 
-# register image proxy
-app.register_blueprint(searx.image.proxy)
+if get_setting("server.image_proxy", False):
+    # register image proxy
+    app.register_blueprint(searx.image.proxy)
 
 # register a redirect proxy for GOTO links
 app.register_blueprint(searx.goto.proxy)
