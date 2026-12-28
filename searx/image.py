@@ -26,6 +26,7 @@ ImageSubtype = t.Literal["gif", "png", "jpeg", "pjpeg", "webp", "tiff", "bmp", "
 IMAGE_SUBTYPES: tuple[ImageSubtype, ...] = t.get_args(ImageSubtype)
 
 MAX_STREAM_LENGTH: int = 5 * 1024 * 1024  # 5MB
+IMAGE_PASS_HEADERS: set[str] = {"content-type", "content-encoding", "content-length"}
 
 
 @t.final
@@ -103,7 +104,7 @@ def image() -> flask.Response | tuple[flask.Response, int]:
     proxy_resp = flask.Response(
         iter_body,
         status=resp.status_code,
-        headers=resp.filter_hop_by_hop(),
+        headers=[(name, val) for name, val in resp.headers.items() if val and name.lower() in IMAGE_PASS_HEADERS],
     )
     proxy_resp.call_on_close(_close)
     return proxy_resp
