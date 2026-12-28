@@ -130,7 +130,8 @@ class ResultContainer:
                     continue
 
                 if result.get("infobox"):
-                    self.on_result(result)
+                    if self.on_result(result):
+                        self.infoboxes.append(result)
                     continue
 
                 if result.get("engine_data"):
