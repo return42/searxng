@@ -135,14 +135,7 @@ class ViewsTestCase(SearxTestCase):  # pylint: disable=too-many-public-methods
         self.assertEqual("test", result_dict["query"])
         self.assertEqual(len(result_dict["results"]), 2)
         self.assertEqual(result_dict["results"][0]["content"], "first test content")
-        _urltype = {
-            "type": "searx.urltype.URLType",
-            "url": "http://first.test.xyz",
-            "nav_title": "",
-            "token": "",
-            "expire": 0,
-        }
-        self.assertEqual(result_dict["results"][0]["url"], _urltype)
+        self.assertEqual(result_dict["results"][0]["url"], "http://first.test.xyz")
 
     def test_index_csv(self):
         result = self.client.post('/', data={'q': 'test', 'format': 'csv'})
